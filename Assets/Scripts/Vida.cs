@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class Vida : MonoBehaviour
 {
@@ -7,6 +8,7 @@ public class Vida : MonoBehaviour
     public bool esJugador = false;
     public AudioClip sonidoDano;
     public DamageFlash flashDano;
+    public Text vidaTexto;
     private int vidaActual;
     private AudioSource fuente;
 
@@ -14,11 +16,13 @@ public class Vida : MonoBehaviour
     {
         vidaActual = vidaMax;
         fuente = GetComponent<AudioSource>();
+        ActualizarTextoVida();
     }
 
     public void RecibirDano(int cantidad)
     {
         vidaActual -= cantidad;
+        ActualizarTextoVida();
 
         if (sonidoDano != null && fuente != null) fuente.PlayOneShot(sonidoDano);
         if (esJugador && flashDano != null) flashDano.Flash();
@@ -29,6 +33,12 @@ public class Vida : MonoBehaviour
     public void Curar(int cantidad)
     {
         vidaActual = Mathf.Min(vidaActual + cantidad, vidaMax);
+        ActualizarTextoVida();
+    }
+
+    void ActualizarTextoVida()
+    {
+        if (vidaTexto != null) vidaTexto.text = "Vida: " + vidaActual + " / " + vidaMax;
     }
 
     void Morir()

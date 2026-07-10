@@ -8,6 +8,193 @@ using UnityEngine.UI;
 
 public static class ParcialSetup
 {
+    [MenuItem("Parcial2/Agregar Marcador Visual a la Meta")]
+    public static void AgregarMarcadorMeta()
+    {
+        GameObject meta = GameObject.Find("Meta");
+        if (meta == null)
+        {
+            EditorUtility.DisplayDialog("Parcial2", "No se encontro 'Meta' en la escena activa. Corre primero 'Parcial2 > Configurar Escena'.", "Ok");
+            return;
+        }
+
+        if (meta.transform.Find("MetaVisual") != null)
+        {
+            EditorUtility.DisplayDialog("Parcial2", "La Meta ya tiene un marcador visual.", "Ok");
+            return;
+        }
+
+        Material mat = CrearMaterialMeta();
+
+        GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        visual.name = "MetaVisual";
+        Object.DestroyImmediate(visual.GetComponent<Collider>());
+        visual.transform.position = meta.transform.position;
+        visual.transform.localScale = new Vector3(0.5f, 3f, 0.5f);
+        visual.transform.SetParent(meta.transform, true);
+        visual.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        visual.AddComponent<RotarObjeto>();
+
+        EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        EditorUtility.DisplayDialog("Parcial2", "Listo. Se agrego un pilar verde brillante y giratorio sobre la Meta, alto para verse por encima de las paredes.", "Ok");
+    }
+
+    static Material CrearMaterialMeta()
+    {
+        string path = "Assets/Materiales/MatMeta.mat";
+        Material existente = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (existente != null) return existente;
+
+        Material mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        Color colorMeta = new Color(0.2f, 1f, 0.3f);
+        mat.color = colorMeta;
+        mat.EnableKeyword("_EMISSION");
+        mat.SetColor("_EmissionColor", colorMeta * 2.5f);
+        mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+
+        AssetDatabase.CreateAsset(mat, path);
+        return mat;
+    }
+
+    [MenuItem("Parcial2/Agregar Crosshair")]
+    public static void AgregarCrosshair()
+    {
+        GameObject canvasGO = GameObject.Find("Canvas");
+        if (canvasGO == null)
+        {
+            EditorUtility.DisplayDialog("Parcial2", "No se encontro 'Canvas' en la escena activa.", "Ok");
+            return;
+        }
+
+        if (canvasGO.transform.Find("Crosshair") != null)
+        {
+            EditorUtility.DisplayDialog("Parcial2", "Ya existe un 'Crosshair' en el Canvas.", "Ok");
+            return;
+        }
+
+        CrearCrosshair(canvasGO.transform);
+
+        EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        EditorUtility.DisplayDialog("Parcial2", "Listo. Se agrego una cruceta fija en el centro de la pantalla, justo donde apunta el Raycast del disparo.", "Ok");
+    }
+
+    static void CrearCrosshair(Transform canvas)
+    {
+        RectTransform raiz = CrearElementoUI("Crosshair", canvas);
+        raiz.anchorMin = new Vector2(0.5f, 0.5f);
+        raiz.anchorMax = new Vector2(0.5f, 0.5f);
+        raiz.pivot = new Vector2(0.5f, 0.5f);
+        raiz.anchoredPosition = Vector2.zero;
+        raiz.sizeDelta = new Vector2(20, 20);
+
+        CrearBarraCrosshair(raiz, new Vector2(16, 2));
+        CrearBarraCrosshair(raiz, new Vector2(2, 16));
+    }
+
+    static void CrearBarraCrosshair(Transform padre, Vector2 tamano)
+    {
+        RectTransform rt = CrearElementoUI("Barra", padre);
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = Vector2.zero;
+        rt.sizeDelta = tamano;
+
+        Image img = rt.gameObject.AddComponent<Image>();
+        img.color = Color.white;
+        img.raycastTarget = false;
+        rt.gameObject.AddComponent<Outline>().effectColor = Color.black;
+    }
+
+    [MenuItem("Parcial2/Agregar Texto de Vida del Jugador")]
+    public static void AgregarTextoVidaJugador()
+    {
+        GameObject jugador = GameObject.Find("Jugador");
+        GameObject canvasGO = GameObject.Find("Canvas");
+
+        if (jugador == null || canvasGO == null)
+        {
+            EditorUtility.DisplayDialog("Parcial2", "No se encontro 'Jugador' o 'Canvas' en la escena activa.", "Ok");
+            return;
+        }
+
+        if (canvasGO.transform.Find("VidaTexto") != null)
+        {
+            EditorUtility.DisplayDialog("Parcial2", "Ya existe un 'VidaTexto' en el Canvas.", "Ok");
+            return;
+        }
+
+        Vida vidaJugador = jugador.GetComponent<Vida>();
+        Text vidaTexto = CrearTextoVida(canvasGO.transform);
+        vidaJugador.vidaTexto = vidaTexto;
+
+        EditorUtility.SetDirty(jugador);
+        EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+
+        EditorUtility.DisplayDialog("Parcial2", "Listo. Se agrego el texto de Vida arriba a la izquierda y se conecto al Vida del Jugador.", "Ok");
+    }
+
+    [MenuItem("Parcial2/Agregar Barra de Vida a Enemigos")]
+    public static void AgregarBarraVidaEnemigos()
+    {
+        string prefabPath = "Assets/Prefabs/Enemigo.prefab";
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null)
+        {
+            EditorUtility.DisplayDialog("Parcial2", "No se encontro Assets/Prefabs/Enemigo.prefab. Corre primero 'Parcial2 > Configurar Escena'.", "Ok");
+            return;
+        }
+
+        GameObject prefabRoot = PrefabUtility.LoadPrefabContents(prefabPath);
+
+        if (prefabRoot.transform.Find("CanvasVida") != null)
+        {
+            PrefabUtility.UnloadPrefabContents(prefabRoot);
+            EditorUtility.DisplayDialog("Parcial2", "El prefab Enemigo ya tiene una barra de vida.", "Ok");
+            return;
+        }
+
+        GameObject canvasGO = new GameObject("CanvasVida", typeof(RectTransform));
+        canvasGO.transform.SetParent(prefabRoot.transform, false);
+        canvasGO.transform.localPosition = new Vector3(0, 1.3f, 0);
+        canvasGO.transform.localScale = Vector3.one * 0.01f;
+
+        Canvas canvas = canvasGO.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        RectTransform canvasRT = canvasGO.GetComponent<RectTransform>();
+        canvasRT.sizeDelta = new Vector2(100, 14);
+
+        GameObject fondoGO = new GameObject("Fondo", typeof(RectTransform));
+        fondoGO.transform.SetParent(canvasGO.transform, false);
+        RectTransform fondoRT = fondoGO.GetComponent<RectTransform>();
+        fondoRT.anchorMin = Vector2.zero;
+        fondoRT.anchorMax = Vector2.one;
+        fondoRT.offsetMin = Vector2.zero;
+        fondoRT.offsetMax = Vector2.zero;
+        fondoGO.AddComponent<Image>().color = new Color(0, 0, 0, 0.6f);
+
+        GameObject rellenoGO = new GameObject("Relleno", typeof(RectTransform));
+        rellenoGO.transform.SetParent(canvasGO.transform, false);
+        RectTransform rellenoRT = rellenoGO.GetComponent<RectTransform>();
+        rellenoRT.anchorMin = Vector2.zero;
+        rellenoRT.anchorMax = Vector2.one;
+        rellenoRT.offsetMin = new Vector2(2, 2);
+        rellenoRT.offsetMax = new Vector2(-2, -2);
+        Image relleno = rellenoGO.AddComponent<Image>();
+        relleno.color = Color.red;
+        relleno.type = Image.Type.Filled;
+        relleno.fillMethod = Image.FillMethod.Horizontal;
+        relleno.fillAmount = 1f;
+
+        BarraVidaEnemigo barra = canvasGO.AddComponent<BarraVidaEnemigo>();
+        barra.vida = prefabRoot.GetComponent<Vida>();
+        barra.relleno = relleno;
+
+        PrefabUtility.SaveAsPrefabAsset(prefabRoot, prefabPath);
+        PrefabUtility.UnloadPrefabContents(prefabRoot);
+
+        EditorUtility.DisplayDialog("Parcial2", "Listo. El prefab Enemigo ahora tiene una barra de vida flotante que se actualiza y mira siempre a la camara.", "Ok");
+    }
+
     [MenuItem("Parcial2/Configurar Escena")]
     public static void ConfigurarEscena()
     {
@@ -35,6 +222,8 @@ public static class ParcialSetup
 
         Text municionTexto = CrearTextoMunicion(canvasGO.transform);
         Text enemigosTexto = CrearTextoEnemigos(canvasGO.transform);
+        Text vidaTexto = CrearTextoVida(canvasGO.transform);
+        CrearCrosshair(canvasGO.transform);
         DamageFlash flash = CrearDamageFlash(canvasGO.transform);
         GameObject panelGameOver = CrearPanelGameOver(canvasGO.transform, out Button botonReintentar);
         GameObject panelVictoria = CrearPanelVictoria(canvasGO.transform);
@@ -52,6 +241,7 @@ public static class ParcialSetup
 
         Vida vidaJugador = jugador.GetComponent<Vida>();
         vidaJugador.flashDano = flash;
+        vidaJugador.vidaTexto = vidaTexto;
         vidaJugador.sonidoDano = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sonidos/jugador_dano.wav");
 
         EditorUtility.SetDirty(gmGO);
@@ -195,6 +385,25 @@ public static class ParcialSetup
         texto.alignment = TextAnchor.MiddleLeft;
         texto.color = Color.white;
         texto.text = "Enemigos restantes: 0";
+        rt.gameObject.AddComponent<Outline>().effectColor = Color.black;
+        return texto;
+    }
+
+    static Text CrearTextoVida(Transform canvas)
+    {
+        RectTransform rt = CrearElementoUI("VidaTexto", canvas);
+        rt.anchorMin = new Vector2(1, 1);
+        rt.anchorMax = new Vector2(1, 1);
+        rt.pivot = new Vector2(1, 1);
+        rt.anchoredPosition = new Vector2(-20, -20);
+        rt.sizeDelta = new Vector2(320, 40);
+
+        Text texto = rt.gameObject.AddComponent<Text>();
+        texto.font = ObtenerFuente();
+        texto.fontSize = 28;
+        texto.alignment = TextAnchor.MiddleRight;
+        texto.color = Color.white;
+        texto.text = "Vida: 3 / 3";
         rt.gameObject.AddComponent<Outline>().effectColor = Color.black;
         return texto;
     }

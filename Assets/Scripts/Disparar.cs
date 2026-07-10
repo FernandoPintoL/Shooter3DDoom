@@ -64,12 +64,27 @@ public class Disparar : MonoBehaviour
             Invoke(nameof(ApagarMuzzle), 0.05f);
         }
 
+        Vida objetivo = BuscarObjetivo();
+        if (objetivo != null) objetivo.RecibirDano(dano);
+    }
+
+    Vida BuscarObjetivo()
+    {
+        // A quemarropa el Raycast falla: no detecta un collider si el rayo nace dentro de el.
+        // Por eso primero revisamos si hay un enemigo pegado a la camara con un OverlapSphere.
+        Collider[] cercanos = Physics.OverlapSphere(camara.transform.position, 0.5f);
+        foreach (Collider col in cercanos)
+        {
+            Vida v = col.GetComponentInParent<Vida>();
+            if (v != null && !v.esJugador) return v;
+        }
+
         Ray ray = camara.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         if (Physics.Raycast(ray, out RaycastHit hit, alcance))
         {
-            Vida v = hit.collider.GetComponentInParent<Vida>();
-            if (v != null) v.RecibirDano(dano);
+            return hit.collider.GetComponentInParent<Vida>();
         }
+        return null;
     }
 
     void ApagarMuzzle()

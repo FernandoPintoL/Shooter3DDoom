@@ -6,6 +6,8 @@ public class PrimeraPersona : MonoBehaviour
     public float velocidad = 5f;
     public float sensibilidad = 2f;
     public float gravedad = -9.81f;
+    public float alturaSalto = 1.5f;
+    public KeyCode teclaSalto = KeyCode.Space;
     public Transform camara;
 
     private CharacterController cc;
@@ -32,8 +34,12 @@ public class PrimeraPersona : MonoBehaviour
         float v = Input.GetAxisRaw("Vertical");
         Vector3 mov = (transform.right * h + transform.forward * v).normalized * velocidad;
 
-        // Gravedad simple
-        if (cc.isGrounded && velY.y < 0) velY.y = -2f;
+        // Gravedad y salto
+        if (cc.isGrounded)
+        {
+            if (velY.y < 0) velY.y = -2f;
+            if (Input.GetKeyDown(teclaSalto)) velY.y = Mathf.Sqrt(alturaSalto * -2f * gravedad);
+        }
         velY.y += gravedad * Time.deltaTime;
 
         cc.Move((mov + velY) * Time.deltaTime);
