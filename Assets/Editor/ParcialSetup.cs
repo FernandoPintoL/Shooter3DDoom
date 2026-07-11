@@ -8,6 +8,48 @@ using UnityEngine.UI;
 
 public static class ParcialSetup
 {
+    [MenuItem("Parcial2/Reparar Barra de Vida de Enemigos")]
+    public static void RepararBarraVidaEnemigos()
+    {
+        string prefabPath = "Assets/Prefabs/Enemigo.prefab";
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null)
+        {
+            EditorUtility.DisplayDialog("Parcial2", "No se encontro Assets/Prefabs/Enemigo.prefab.", "Ok");
+            return;
+        }
+
+        GameObject prefabRoot = PrefabUtility.LoadPrefabContents(prefabPath);
+
+        Transform relleno = prefabRoot.transform.Find("CanvasVida/Relleno");
+        Transform fondo = prefabRoot.transform.Find("CanvasVida/Fondo");
+
+        if (relleno == null || fondo == null)
+        {
+            PrefabUtility.UnloadPrefabContents(prefabRoot);
+            EditorUtility.DisplayDialog("Parcial2", "No se encontro CanvasVida/Relleno en el prefab. Corre primero 'Parcial2 > Agregar Barra de Vida a Enemigos'.", "Ok");
+            return;
+        }
+
+        Sprite spriteUI = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+
+        Image imgFondo = fondo.GetComponent<Image>();
+        imgFondo.sprite = spriteUI;
+        imgFondo.type = Image.Type.Simple;
+
+        Image imgRelleno = relleno.GetComponent<Image>();
+        imgRelleno.sprite = spriteUI;
+        imgRelleno.type = Image.Type.Filled;
+        imgRelleno.fillMethod = Image.FillMethod.Horizontal;
+        imgRelleno.fillOrigin = (int)Image.OriginHorizontal.Left;
+        imgRelleno.fillAmount = 1f;
+        imgRelleno.color = Color.red;
+
+        PrefabUtility.SaveAsPrefabAsset(prefabRoot, prefabPath);
+        PrefabUtility.UnloadPrefabContents(prefabRoot);
+
+        EditorUtility.DisplayDialog("Parcial2", "Listo. Se forzo el tipo 'Filled' en la barra de vida del prefab Enemigo. Prueba de nuevo en Play.", "Ok");
+    }
+
     [MenuItem("Parcial2/Agregar Marcador Visual a la Meta")]
     public static void AgregarMarcadorMeta()
     {

@@ -11,7 +11,7 @@ public class Disparar : MonoBehaviour
     public GameObject muzzle;
 
     public int municionMax = 8;
-    public float tiempoRecarga = 1.5f;
+    public float tiempoRecarga = 1f;
     public KeyCode teclaRecarga = KeyCode.R;
     public Text municionTexto;
 

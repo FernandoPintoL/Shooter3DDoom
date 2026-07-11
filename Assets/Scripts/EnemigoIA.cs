@@ -6,7 +6,7 @@ public class EnemigoIA : MonoBehaviour
 {
     public Transform ojos;
     public float rangoAtaque = 12f;
-    public float cadencia = 1.2f;
+    public float cadencia = 0.8f;
     public int dano = 1;
     public LayerMask capaObstaculos = ~0;
     public AudioClip sonidoDisparo;
