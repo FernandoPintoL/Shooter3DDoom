@@ -8,6 +8,63 @@ using UnityEngine.UI;
 
 public static class ParcialSetup
 {
+    [MenuItem("Parcial2/Configurar Armas del Jugador")]
+    public static void ConfigurarArmasJugador()
+    {
+        GameObject jugador = GameObject.Find("Jugador");
+        if (jugador == null)
+        {
+            EditorUtility.DisplayDialog("Parcial2", "No se encontro 'Jugador' en la escena activa.", "Ok");
+            return;
+        }
+
+        Disparar disparar = jugador.GetComponent<Disparar>();
+        if (disparar == null)
+        {
+            EditorUtility.DisplayDialog("Parcial2", "El Jugador no tiene el script Disparar.", "Ok");
+            return;
+        }
+
+        AudioClip sonidoDisparo = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sonidos/disparo.wav");
+        Sprite spriteArma = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/arma.png");
+
+        Arma pistola = new Arma
+        {
+            nombre = "Pistola",
+            dano = 1,
+            alcance = 100f,
+            cadencia = 1.5f,
+            municionMax = 8,
+            tiempoRecarga = 1.5f,
+            sonidoDisparo = sonidoDisparo,
+            spriteArma = spriteArma,
+            colorArma = Color.white,
+        };
+
+        Arma escopeta = new Arma
+        {
+            nombre = "Escopeta",
+            dano = 5,
+            alcance = 15f,
+            cadencia = 1f,
+            municionMax = 2,
+            tiempoRecarga = 2.5f,
+            sonidoDisparo = sonidoDisparo,
+            spriteArma = spriteArma,
+            colorArma = new Color(1f, 0.55f, 0.15f),
+        };
+
+        disparar.armas = new Arma[] { pistola, escopeta };
+
+        GameObject armaGO = GameObject.Find("Arma");
+        if (armaGO != null) disparar.imagenArma = armaGO.GetComponent<Image>();
+
+        EditorUtility.SetDirty(jugador);
+        EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+
+        EditorUtility.DisplayDialog("Parcial2", "Listo. El Jugador ahora tiene 2 armas (Pistola y Escopeta). Presiona Q en juego para cambiar entre ellas.\n\nNota: como no hay sprites/sonidos distintos en el proyecto para la escopeta, reutilice los mismos que la pistola — reemplazalos en el Inspector si consigues arte propio.", "Ok");
+    }
+
     [MenuItem("Parcial2/Reparar Barra de Vida de Enemigos")]
     public static void RepararBarraVidaEnemigos()
     {
